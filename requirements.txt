@@ -1,0 +1,8 @@
+requests
+kafka-python
+pandas
+pyarrow
+fastparquet
+pyspark
+matplotlib
+numpy
