@@ -1,67 +1,69 @@
-# Scalable NYC Taxi Analytics
-### An End-to-End Big Data Pipeline using Spark, Kafka, and MLlib
+# Scalable NYC Taxi Analytics — PySpark & Kafka Pipeline
 
-Welcome to the final submission for the Introduction to Big Data project (Spring 2026).
+An end-to-end containerized Big Data pipeline that ingests, cleans, and analyzes **1.2 GB+ of NYC Yellow Taxi trip records** using **Apache Kafka**, **Apache Spark (PySpark)**, **Parquet**, and **Spark MLlib** for fare/duration prediction and spatial hotspot clustering.
 
-This project implements a complete, containerized Big Data pipeline to ingest, clean, and analyze over 1.2 GB of NYC Yellow Taxi trip data. It features a distributed architecture using Apache Kafka, Apache Spark, and Parquet storage to handle scale, alongside Spark MLlib for predictive modeling.
+## Architecture
 
-## 📁 Project Structure
+```text
+NYC TLC Trip CSVs (~1.3 GB)
+       │  src/ingestion/download_tlc_data.py & kafka_producer.py
+       ▼
+Apache Kafka + Zookeeper (Streaming Ingestion)
+       │  src/processing/spark_streaming.py & spark_cleaning.py
+       ▼
+Apache Spark Cluster (PySpark ETL -> Partitioned Parquet Storage)
+       │  src/ml/taxi_ml_models.py & final_edition/02_Machine_Learning.ipynb
+       ▼
+Spark MLlib Models + Analytical Visualizations (visualizations/*.png)
+```
 
-*   `final_edition/Project_Paper_Big_Data.md` - **The Final Project Paper** (IEEE Format, covering all rubric requirements).
-*   `notebooks/Big_Data_Project.ipynb` - **Interactive Jupyter Notebook** containing the entire Spark cleaning, training, and clustering pipeline.
-*   `docker-compose.yml` - The infrastructure configuration to launch Zookeeper, Kafka, Spark Master/Worker, and the PySpark Jupyter Server.
-*   `src/` - The Python source code modules for Kafka ingestion, PySpark cleaning, machine learning models, and visualizations.
-*   `visualizations/` - Analytical charts generated from the pipeline.
-*   `data/` - Storage directory for the raw CSVs, cleaned Parquet files, and model outputs.
+## Project Structure
 
-## 🚀 How to Run the Project
+- `docker-compose.yml` — Containerized Zookeeper, Kafka, Spark Master/Worker, and PySpark Jupyter stack.
+- `src/ingestion/` — TLC dataset downloader (`download_tlc_data.py`) and Kafka stream producer (`kafka_producer.py`).
+- `src/processing/` — Batch PySpark cleaning (`spark_cleaning.py`) and Structured Streaming consumer (`spark_streaming.py`).
+- `src/ml/taxi_ml_models.py` — Spark MLlib regression and clustering pipelines.
+- `src/visualization/generate_charts.py` — Script generating summary analytics into `visualizations/`.
+- `final_edition/` — End-to-end notebooks (`01_Data_Cleaning.ipynb`, `02_Machine_Learning.ipynb`, `03_Visualizations.ipynb`) and technical write-up (`Project_Paper_Big_Data.md`).
+- `visualizations/` — Generated hourly demand, fare-by-day, distance distribution, top zones, rush-hour, and K-Means hotspot cluster charts.
 
-This project uses Docker to ensure a reproducible, conflict-free environment.
+## Tech Stack
 
-> **⚠️ Note on Raw Data:** The raw NYC TLC CSV files (~1.3 GB total) are **not included** in this submission zip to keep the file size manageable. They are freely available from the official TLC website and can be downloaded automatically using the script below (Step 0).
+- **Distributed Compute & Streaming:** Apache Spark (PySpark), Spark MLlib, Apache Kafka, Zookeeper
+- **Storage & Format:** Apache Parquet, NYC TLC Trip Record CSVs
+- **Infrastructure & Analysis:** Docker Compose, Python, JupyterLab, Matplotlib / Seaborn
 
-### Step 0: Download the Raw Data (One-Time Setup)
+## Setup & Usage
 
-Before running the pipeline, download the NYC Yellow Taxi trip data by running:
+> **Note on Raw Data:** The ~1.3 GB NYC TLC CSV files are excluded from Git. Download them automatically via Step 1.
+
+### 1. Download NYC TLC Trip Data (Jan–Apr 2023)
 
 ```bash
+pip install -r requirements.txt
 python src/ingestion/download_tlc_data.py
 ```
 
-This will automatically download the 4 monthly CSV files (Jan–Apr 2023) into `data/raw/`. An internet connection is required. The download may take a few minutes depending on your connection speed.
+Or download manually from the [NYC TLC Trip Record Data portal](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) into `data/raw/` (`yellow_tripdata_2023-01.csv` through `2023-04.csv`).
 
-Alternatively, you can manually download the files from the [NYC TLC Trip Record Data page](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) and place them in the `data/raw/` directory:
-- `yellow_tripdata_2023-01.csv`
-- `yellow_tripdata_2023-02.csv`
-- `yellow_tripdata_2023-03.csv`
-- `yellow_tripdata_2023-04.csv`
+### 2. Launch the Distributed Stack
 
----
-
-### Step 1: Start the Infrastructure
-
-Open a terminal in this directory and run:
 ```bash
 docker-compose up -d
 ```
 
-### Step 2: Access the Interactive Environment
+### 3. Open PySpark JupyterLab
 
-Check the Jupyter server logs to get your secure access token:
+Retrieve the access token from the container logs:
+
 ```bash
 docker logs jupyter-spark
 ```
 
-### Step 3: Run the Code
+Open the printed JupyterLab URL and run the notebooks in `final_edition/` (`01_Data_Cleaning.ipynb` → `02_Machine_Learning.ipynb` → `03_Visualizations.ipynb`), or execute the modular scripts in `src/`.
 
-Copy the URL (e.g., `http://127.0.0.1:8888/lab?token=...`) into your browser. Navigate to the `notebooks/` folder and open `Big_Data_Project.ipynb`. From there, you can execute the cells interactively!
+### 4. Tear Down
 
-### Step 4: Shutdown
-
-When finished grading, safely shut down the cluster:
 ```bash
 docker-compose down
 ```
-
----
-*Developed for CSCI461: Introduction to Big Data.*
